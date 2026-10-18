@@ -138,6 +138,15 @@ describe("POST /todos", () => {
       message: "Title is required",
     });
   });
+
+  it("rejects an invalid priority without creating a todo", async () => {
+    const response = await auth(request(app).post("/api/todos"))
+      .send({ title: "Invalid priority", priority: "urgent" })
+      .expect(400);
+
+    expect(response.body.code).toBe("INVALID_BODY");
+    expect(await prisma.todo.count()).toBe(0);
+  });
 });
 
 describe("PATCH /todos/:id", () => {
@@ -233,6 +242,32 @@ describe("PATCH /todos/:id", () => {
       code: "TODO_NOT_FOUND",
       message: "Todo not found",
     });
+  });
+
+  it("does not update another user's todo", async () => {
+    const otherUser = await prisma.user.create({
+      data: {
+        email: "other@example.com",
+        passwordHash: "hashed-password",
+      },
+    });
+    const otherTodo = await prisma.todo.create({
+      data: {
+        title: "Other user's todo",
+        priority: "normal",
+        userId: otherUser.id,
+      },
+    });
+
+    const response = await auth(request(app).patch(`/api/todos/${otherTodo.id}`))
+      .send({ priority: "high" })
+      .expect(404);
+
+    expect(response.body.code).toBe("TODO_NOT_FOUND");
+    const unchangedTodo = await prisma.todo.findUnique({
+      where: { id: otherTodo.id },
+    });
+    expect(unchangedTodo?.priority).toBe("normal");
   });
 });
 
