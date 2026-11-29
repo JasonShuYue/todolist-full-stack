@@ -2,7 +2,7 @@
 
 > 面向前端转全栈的渐进式实践路线。目标不是一次性搭建复杂基础设施，而是先理解并掌握：开发、部署、排错、备份、恢复和迭代。
 
-最后更新：2026-10-14
+最后更新：2026-10-21
 
 ## 当前总体状态
 
@@ -204,7 +204,22 @@ app 容器 :3000
 
 ### PostgreSQL 迁移
 
-状态：**暂缓，按需进行**。
+状态：**本地迁移演练、API 自动测试及手动功能验收均已完成；生产仍使用 SQLite**。
+
+学习复盘：[从 SQLite 到 PostgreSQL：迁移学习笔记](sqlite-to-postgresql-learning-notes.md)，包含概念解释、实践顺序、命令影响范围及验收结果。
+
+本地演练进度（2026-10-21）：
+
+- 已创建独立 PostgreSQL schema、迁移历史和 Prisma Client。
+- `todo_app_lab` 已导入 3 个用户、3 条 Todo，并通过独立 Client 查询验证。
+- `todo_test_lab` 已建表，并在运行测试前确认业务数据为空。
+- API 根据 `DATABASE_URL` 选择 SQLite 或 PostgreSQL Client 及适配器。
+- TypeScript 检查通过；SQLite、PostgreSQL 均通过现有 36 个后端测试。
+- 本地 API 连接 `todo_app_lab` 后，用户确认已有账号登录、原有 Todo 展示、新增、修改、完成状态切换和删除均正常，刷新后数据持久化正常。
+
+本地迁移阶段已验收完成。下一步优先整理可重复的 PostgreSQL Client 生成、迁移和测试命令，并将 PostgreSQL 测试接入 CI；生产切换不作为该阶段的完成条件。
+
+上述进度仅限本地演练；CI 和生产部署仍走 SQLite 路径。生产切换按需进行。
 
 当前单服务器、单实例 Todo 应用继续使用 SQLite 是合理的。以下需求出现后再提高优先级：
 
