@@ -50,7 +50,7 @@ export async function login(email: string, password: string) {
     }),
   });
 
-  await assertOk(response, "Invalid email or password");
+  await assertOk(response, "邮箱或密码不正确");
 
   const data = (await response.json()) as LoginResponse;
 
@@ -72,5 +72,5 @@ export async function register(email: string, password: string) {
     }),
   });
 
-  await assertOk(response, "Failed to register");
+  await assertOk(response, "注册失败，请稍后重试");
 }

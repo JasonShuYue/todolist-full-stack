@@ -24,11 +24,11 @@ export function TodoPagination({
         disabled={page <= 1}
         onClick={() => onPageChange((currentPage) => currentPage - 1)}
       >
-        Previous
+        上一页
       </button>
 
       <span>
-        Page {page} of {totalPages} · {total} total
+        第 {page} / {totalPages} 页 · 共 {total} 项
       </span>
 
       <button
@@ -36,7 +36,7 @@ export function TodoPagination({
         disabled={page >= totalPages}
         onClick={() => onPageChange((currentPage) => currentPage + 1)}
       >
-        Next
+        下一页
       </button>
     </div>
   );

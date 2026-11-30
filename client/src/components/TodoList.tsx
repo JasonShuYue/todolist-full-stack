@@ -17,7 +17,7 @@ export function TodoList({
   onDeleteTodo,
 }: TodoListProps) {
   if (todos.length === 0) {
-    return <div className="empty-state"><span aria-hidden="true">✓</span><h3>A little space to focus.</h3><p>No tasks here. Add one above or try another filter.</p></div>;
+    return <div className="empty-state"><span aria-hidden="true">✓</span><h3>留一点空间，专注当下</h3><p>暂无任务。添加一项新任务，或试试其他筛选条件。</p></div>;
   }
 
   return (

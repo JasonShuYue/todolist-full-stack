@@ -71,7 +71,7 @@ export async function fetchTodos(
     signal,
   });
 
-  await assertOk(response, "Failed to load todos");
+  await assertOk(response, "任务加载失败，请稍后重试");
 
   return (await response.json()) as TodosPage;
 }
@@ -89,7 +89,7 @@ export async function createTodo(title: string, priority: TodoPriority) {
     }),
   });
 
-  await assertOk(response, "Failed to create todo");
+  await assertOk(response, "添加失败，请稍后重试");
 
   return (await response.json()) as Todo;
 }
@@ -111,7 +111,7 @@ export async function updateTodo(
     body: JSON.stringify(data),
   });
 
-  await assertOk(response, "Failed to update todo");
+  await assertOk(response, "更新失败，请稍后重试");
 
   return (await response.json()) as Todo;
 }
@@ -122,5 +122,5 @@ export async function deleteTodo(todoId: number) {
     headers: createAuthHeaders(),
   });
 
-  await assertOk(response, "Failed to delete todo");
+  await assertOk(response, "删除失败，请稍后重试");
 }

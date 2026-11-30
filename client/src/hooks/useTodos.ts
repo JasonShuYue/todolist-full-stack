@@ -117,7 +117,7 @@ export function useTodos({
       setPage(1);
       setRefreshVersion((version) => version + 1);
     } catch (error) {
-      handleApiError(error, "Failed to create todo");
+      handleApiError(error, "添加失败，请稍后重试");
       setRefreshVersion((version) => version + 1);
     } finally {
       mutationPending.current = false;
@@ -143,7 +143,7 @@ export function useTodos({
       if (view === viewVersion.current && optimistic) {
         setTodos((items) => items.map((item) => item.id === todo.id ? todo : item));
       }
-      handleApiError(error, "Could not save the change. Please try again.");
+      handleApiError(error, "保存失败，请重试");
       setRefreshVersion((version) => version + 1);
       return false;
     } finally {
@@ -205,7 +205,7 @@ export function useTodos({
         setPage(data.page);
       } catch (error) {
         if (!controller.signal.aborted && version === requestVersion.current) {
-          handleApiError(error, "Failed to load todos");
+          handleApiError(error, "任务加载失败，请稍后重试");
         }
       } finally {
         if (version === requestVersion.current && !controller.signal.aborted) {

@@ -134,7 +134,7 @@ input:disabled, select:disabled {
 }
 
 .todo-form select {
-  width: 112px;
+  width: 132px;
 }
 
 .todo-form button, .auth-form button {
@@ -339,7 +339,7 @@ input:disabled, select:disabled {
 }
 
 .todo-edit-form select {
-  width: 100px;
+  width: 132px;
 }
 
 .todo-edit-form button {
@@ -413,11 +413,11 @@ input:disabled, select:disabled {
 }
 
 .auth-story h1 {
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: "Songti SC", "Noto Serif CJK SC", "STSong", serif;
   font-size: clamp(38px, 4vw, 54px);
   font-weight: 400;
   line-height: 1.12;
-  letter-spacing: -2px;
+  letter-spacing: 0;
   margin: 24px 0;
 }
 

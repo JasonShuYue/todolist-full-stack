@@ -49,26 +49,26 @@ export function TodoItem({
           <input
             value={draftTitle}
             onChange={(event) => setDraftTitle(event.target.value)}
-            aria-label="Task title"
+            aria-label="任务标题"
             required
             autoFocus
             disabled={isBusy}
           />
           <select
-            aria-label="Priority"
+            aria-label="优先级"
             value={draftPriority}
             onChange={(event) => setDraftPriority(event.target.value as TodoPriority)}
             disabled={isBusy}
           >
-            <option value="low">Low</option>
-            <option value="normal">Normal</option>
-            <option value="high">High</option>
+            <option value="low">低优先级</option>
+            <option value="normal">普通优先级</option>
+            <option value="high">高优先级</option>
           </select>
           <button type="submit" disabled={isBusy}>
-            {isBusy ? "Saving..." : "Save"}
+            {isBusy ? "正在保存…" : "保存"}
           </button>
           <button type="button" onClick={handleCancelEditing} disabled={isBusy}>
-            Cancel
+            取消
           </button>
         </form>
       ) : (
@@ -88,12 +88,12 @@ export function TodoItem({
           </label>
 
           <span className={`todo-priority todo-priority-${todo.priority}`}>
-            {todo.priority}
+            {{ low: "低", normal: "普通", high: "高" }[todo.priority]}
           </span>
 
           <div className="todo-actions">
             <button type="button" onClick={handleStartEditing} disabled={isBusy}>
-              Edit
+              编辑
             </button>
             <button
               className="delete-button"
@@ -101,7 +101,7 @@ export function TodoItem({
               onClick={() => onDelete(todo.id)}
               disabled={isBusy}
             >
-              Delete
+              删除
             </button>
           </div>
         </>

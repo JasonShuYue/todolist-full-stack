@@ -44,13 +44,13 @@ function App() {
         <section className="auth-shell">
           <div className="auth-story">
             <div className="brand"><span className="brand-mark">✓</span> daylist<span className="brand-dot">.</span></div>
-            <div><p className="eyebrow">LESS NOISE. MORE FOCUS.</p><h1>Make room for<br />what matters.</h1><p className="story-description">A clear space for your tasks, your plans,<br />and the small wins along the way.</p></div>
-            <div className="story-note"><span>01 —</span> One task at a time.</div>
+            <div><p className="eyebrow">少一点纷扰，多一点专注</p><h1>把时间留给<br />重要的事。</h1><p className="story-description">安放待办与计划，<br />也记录每一个小小的进步。</p></div>
+            <div className="story-note"><span>01 —</span> 一次一件，慢慢完成。</div>
           </div>
           <div className="auth-card">
-          <p className="eyebrow">YOUR PERSONAL WORKSPACE</p>
-          <h2>{authMode === "login" ? "Welcome back." : "A fresh start."}</h2>
-          <p className="auth-description">{authMode === "login" ? "Log in and pick up where you left off." : "Create an account to make space for your plans."}</p>
+          <p className="eyebrow">你的专属任务空间</p>
+          <h2>{authMode === "login" ? "欢迎回来" : "从这里开始"}</h2>
+          <p className="auth-description">{authMode === "login" ? "登录账号，继续完成你的计划。" : "创建账号，让每一个计划都有着落。"}</p>
 
           <AuthForm
             authError={authError}
@@ -114,12 +114,12 @@ function Workspace({ email, handleLogout, handleUnauthorized }: {
           <div className="auth-summary">
             {email && <span title={email}>{email}</span>}
             <button type="button" onClick={handleLogout}>
-              Log out
+              退出登录
             </button>
           </div>
         </div>
 
-        <div className="workspace-heading"><p className="eyebrow">A LITTLE PROGRESS, EVERY DAY</p><h1>My tasks<span>.</span></h1><p>Clear your mind. Start with one thing.</p></div>
+        <div className="workspace-heading"><p className="eyebrow">每天，向前一点点</p><h1>我的待办<span>。</span></h1><p>理清思绪，从一件小事开始。</p></div>
         <div className="task-card">
         <TodoForm
           title={title}
@@ -137,11 +137,11 @@ function Workspace({ email, handleLogout, handleUnauthorized }: {
           onSearchChange={setSearch}
         />
 
-        {errorMessage && <p className="error-message">{errorMessage}</p>}
+        {errorMessage && <p className="error-message" role="alert">{errorMessage}</p>}
 
-        <div className="list-heading"><span>{total} {total === 1 ? "task" : "tasks"} in this view</span><span role="status">{isLoading ? "Updating…" : ""}</span></div>
+        <div className="list-heading"><span>当前共 {total} 项任务</span><span role="status">{isLoading ? "正在更新…" : ""}</span></div>
         <div className="list-region" aria-busy={isLoading}>
-        {!hasLoaded ? <div className="list-placeholder">Loading your tasks…</div> : (
+        {!hasLoaded ? <div className="list-placeholder">正在加载任务…</div> : (
           <TodoList
             todos={todos}
             busyTodoId={isCreating ? -1 : busyTodoId}

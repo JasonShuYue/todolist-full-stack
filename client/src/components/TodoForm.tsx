@@ -23,23 +23,23 @@ export function TodoForm({
       <input
         value={title}
         onChange={(event) => onTitleChange(event.target.value)}
-        aria-label="New task"
-        placeholder="What would you like to get done?"
+        aria-label="新任务"
+        placeholder="接下来，你想完成什么？"
         required
         disabled={isSubmitting}
       />
       <select
-        aria-label="Priority"
+        aria-label="优先级"
         value={priority}
         onChange={(event) => onPriorityChange(event.target.value as TodoPriority)}
         disabled={isSubmitting}
       >
-        <option value="low">Low</option>
-        <option value="normal">Normal</option>
-        <option value="high">High</option>
+        <option value="low">低优先级</option>
+        <option value="normal">普通优先级</option>
+        <option value="high">高优先级</option>
       </select>
       <button type="submit" disabled={isSubmitting || !title.trim()}>
-        {isSubmitting ? "Adding..." : "Add task"}
+        {isSubmitting ? "正在添加…" : "添加任务"}
       </button>
     </form>
   );

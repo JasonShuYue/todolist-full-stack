@@ -59,7 +59,7 @@ export function useAuth() {
       }
 
       setAuthError(
-        error instanceof Error ? error.message : "Authentication failed",
+        error instanceof ApiError ? error.message : "网络连接失败，请检查网络后重试",
       );
     } finally {
       setIsLoggingIn(false);

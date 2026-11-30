@@ -22,7 +22,7 @@ export function TodoToolbar({
           className={filter === "all" ? "active" : ""}
           onClick={() => onFilterChange("all")}
         >
-          All
+          全部
         </button>
         <button
           type="button"
@@ -30,7 +30,7 @@ export function TodoToolbar({
           className={filter === "active" ? "active" : ""}
           onClick={() => onFilterChange("active")}
         >
-          Active
+          待完成
         </button>
         <button
           type="button"
@@ -38,7 +38,7 @@ export function TodoToolbar({
           className={filter === "completed" ? "active" : ""}
           onClick={() => onFilterChange("completed")}
         >
-          Completed
+          已完成
         </button>
       </div>
 
@@ -46,11 +46,11 @@ export function TodoToolbar({
         <input
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
-          aria-label="Search tasks"
-          placeholder="Search tasks…"
+          aria-label="搜索任务"
+          placeholder="搜索任务…"
         />
         <button type="button" disabled={!search} onClick={() => onSearchChange("")}>
-            Clear
+            清空
         </button>
       </div>
     </>
