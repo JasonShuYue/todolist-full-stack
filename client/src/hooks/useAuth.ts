@@ -18,8 +18,8 @@ export function useAuth() {
     () => initialAuthToken !== null && initialAuthUser !== null,
   );
   const [currentUser, setCurrentUser] = useState(initialAuthUser);
-  const [email, setEmail] = useState("test@example.com");
-  const [password, setPassword] = useState("password123");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [authMode, setAuthMode] = useState<"login" | "register">("login");
   const [authError, setAuthError] = useState("");
   const [isLoggingIn, setIsLoggingIn] = useState(false);

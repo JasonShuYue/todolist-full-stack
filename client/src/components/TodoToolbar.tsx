@@ -18,6 +18,7 @@ export function TodoToolbar({
       <div className="todo-filters">
         <button
           type="button"
+          aria-pressed={filter === "all"}
           className={filter === "all" ? "active" : ""}
           onClick={() => onFilterChange("all")}
         >
@@ -25,6 +26,7 @@ export function TodoToolbar({
         </button>
         <button
           type="button"
+          aria-pressed={filter === "active"}
           className={filter === "active" ? "active" : ""}
           onClick={() => onFilterChange("active")}
         >
@@ -32,6 +34,7 @@ export function TodoToolbar({
         </button>
         <button
           type="button"
+          aria-pressed={filter === "completed"}
           className={filter === "completed" ? "active" : ""}
           onClick={() => onFilterChange("completed")}
         >
@@ -43,13 +46,12 @@ export function TodoToolbar({
         <input
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
-          placeholder="Search todos"
+          aria-label="Search tasks"
+          placeholder="Search tasks…"
         />
-        {search.trim().length > 0 && (
-          <button type="button" onClick={() => onSearchChange("")}>
+        <button type="button" disabled={!search} onClick={() => onSearchChange("")}>
             Clear
-          </button>
-        )}
+        </button>
       </div>
     </>
   );

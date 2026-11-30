@@ -23,7 +23,9 @@ export function TodoForm({
       <input
         value={title}
         onChange={(event) => onTitleChange(event.target.value)}
-        placeholder="Add a todo"
+        aria-label="New task"
+        placeholder="What would you like to get done?"
+        required
         disabled={isSubmitting}
       />
       <select
@@ -36,8 +38,8 @@ export function TodoForm({
         <option value="normal">Normal</option>
         <option value="high">High</option>
       </select>
-      <button type="submit" disabled={isSubmitting}>
-        {isSubmitting ? "Adding..." : "Add"}
+      <button type="submit" disabled={isSubmitting || !title.trim()}>
+        {isSubmitting ? "Adding..." : "Add task"}
       </button>
     </form>
   );

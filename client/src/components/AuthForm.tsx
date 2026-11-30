@@ -28,14 +28,22 @@ export function AuthForm({
   return (
     <>
       <form className="auth-form" onSubmit={onSubmit}>
+        <label htmlFor="email">Email address</label>
         <input
+          id="email"
+          autoComplete="email"
+          required
           type="email"
           value={email}
           onChange={(event) => onEmailChange(event.target.value)}
-          placeholder="Email"
+          placeholder="you@example.com"
           disabled={isSubmitting}
         />
+        <label htmlFor="password">Password</label>
         <input
+          id="password"
+          autoComplete={authMode === "login" ? "current-password" : "new-password"}
+          required
           type="password"
           value={password}
           onChange={(event) => onPasswordChange(event.target.value)}
@@ -53,13 +61,13 @@ export function AuthForm({
         </button>
       </form>
 
-      <button type="button" className="auth-mode-button" onClick={onToggleMode}>
+      <button type="button" className="auth-mode-button" disabled={isSubmitting} onClick={onToggleMode}>
         {authMode === "login"
           ? "Create a new account"
           : "Log in with an existing account"}
       </button>
 
-      {authError && <p className="error-message">{authError}</p>}
+      <p className="auth-feedback error-message" role="alert">{authError}</p>
     </>
   );
 }

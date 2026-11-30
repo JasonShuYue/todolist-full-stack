@@ -52,6 +52,7 @@ export async function fetchTodos(
   search: string,
   page: number,
   pageSize: number,
+  signal?: AbortSignal,
 ) {
   const searchParams = new URLSearchParams({
     status,
@@ -67,6 +68,7 @@ export async function fetchTodos(
 
   const response = await fetch(`/api/todos?${searchParams.toString()}`, {
     headers: createAuthHeaders(),
+    signal,
   });
 
   await assertOk(response, "Failed to load todos");

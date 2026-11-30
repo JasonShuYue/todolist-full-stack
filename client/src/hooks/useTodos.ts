@@ -91,26 +91,11 @@ export function useTodos({
     setErrorMessage(getErrorMessage(error, fallbackMessage));
   }, [onUnauthorized]);
 
-  const loadTodos = useCallback(async function loadTodos(
-    status: TodoFilter,
-    searchTerm: string,
-    nextPage: number,
-  ) {
-    setIsLoading(true);
-    setErrorMessage("");
-
-    try {
-      const data = await fetchTodos(status, searchTerm, nextPage, pageSize);
-      setTodos(data.items);
-      setTotal(data.total);
-      setTotalPages(data.totalPages);
-      setPage(data.page);
-    } catch (error) {
-      handleApiError(error, "Failed to load todos");
-    } finally {
-      setIsLoading(false);
-    }
-  }, [handleApiError, pageSize]);
+  const requestVersion = useRef(0);
+  const viewVersion = useRef(0);
+  const mutationPending = useRef(false);
+  const [refreshVersion, setRefreshVersion] = useState(0);
+  const [hasLoaded, setHasLoaded] = useState(false);
 
   function setFilter(nextFilter: TodoFilter) {
     setPage(1);
@@ -119,161 +104,73 @@ export function useTodos({
 
   async function handleCreateTodo(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-
-    const trimmedTitle = title.trim();
-
-    if (trimmedTitle.length === 0 || isCreating) {
-      return;
-    }
-
+    if (!title.trim() || mutationPending.current) return;
+    mutationPending.current = true;
     setIsCreating(true);
-
+    setErrorMessage("");
+    // A read started before a write must not overwrite its result.
+    requestVersion.current += 1;
     try {
-      await createTodo(trimmedTitle, priority);
-      await loadTodos(filter, debouncedSearch, 1);
+      await createTodo(title.trim(), priority);
       setTitle("");
       setPriority("normal");
-      setErrorMessage("");
+      setPage(1);
+      setRefreshVersion((version) => version + 1);
     } catch (error) {
       handleApiError(error, "Failed to create todo");
+      setRefreshVersion((version) => version + 1);
     } finally {
+      mutationPending.current = false;
       setIsCreating(false);
     }
   }
 
-  async function handleToggleTodo(todo: Todo) {
-    if (busyTodoId !== null) {
-      return;
-    }
-
-    function shouldKeepTodo(nextTodo: Todo) {
-      if (filter === "active") {
-        return !nextTodo.completed;
-      }
-
-      if (filter === "completed") {
-        return nextTodo.completed;
-      }
-
-      return true;
-    }
-
+  async function mutateTodo(todo: Todo, operation: () => Promise<unknown>, optimistic?: Todo) {
+    if (mutationPending.current) return false;
+    mutationPending.current = true;
+    const view = viewVersion.current;
+    requestVersion.current += 1;
     setBusyTodoId(todo.id);
-
-    const optimisticTodo = {
-      ...todo,
-      completed: !todo.completed,
-    };
-
-    setTodos((currentTodos) =>
-      currentTodos
-        .map((currentTodo) =>
-          currentTodo.id === todo.id ? optimisticTodo : currentTodo,
-        )
-        .filter(shouldKeepTodo),
-    );
-
+    setErrorMessage("");
+    if (optimistic) {
+      setTodos((items) => items.map((item) => item.id === todo.id ? optimistic : item));
+    }
     try {
-      const updatedTodo = await updateTodo(todo.id, {
-        completed: optimisticTodo.completed,
-      });
-
-      if (debouncedSearch.trim().length > 0) {
-        await loadTodos(filter, debouncedSearch, page);
-      } else {
-        setTodos((currentTodos) =>
-          currentTodos
-            .map((currentTodo) =>
-              currentTodo.id === updatedTodo.id ? updatedTodo : currentTodo,
-            )
-            .filter(shouldKeepTodo),
-        );
-      }
-
-      setErrorMessage("");
+      await operation();
+      setRefreshVersion((version) => version + 1);
+      return true;
     } catch (error) {
-      if (isUnauthorizedError(error)) {
-        handleApiError(error, "Failed to update todo");
-        return;
+      if (view === viewVersion.current && optimistic) {
+        setTodos((items) => items.map((item) => item.id === todo.id ? todo : item));
       }
-
-      await loadTodos(filter, debouncedSearch, page);
-      handleApiError(error, "Failed to update todo");
+      handleApiError(error, "Could not save the change. Please try again.");
+      setRefreshVersion((version) => version + 1);
+      return false;
     } finally {
+      mutationPending.current = false;
       setBusyTodoId(null);
     }
   }
 
-  async function handleUpdateTodoDetails(
-    todo: Todo,
-    nextTitle: string,
-    nextPriority: TodoPriority,
-  ) {
+  async function handleToggleTodo(todo: Todo) {
+    const nextTodo = { ...todo, completed: !todo.completed };
+    await mutateTodo(todo, () => updateTodo(todo.id, { completed: nextTodo.completed }), nextTodo);
+  }
+
+  async function handleUpdateTodoDetails(todo: Todo, nextTitle: string, nextPriority: TodoPriority) {
     const trimmedTitle = nextTitle.trim();
-
-    if (
-      trimmedTitle.length === 0 ||
-      (trimmedTitle === todo.title && nextPriority === todo.priority) ||
-      busyTodoId !== null
-    ) {
-      return;
-    }
-
-    setBusyTodoId(todo.id);
-
-    try {
-      const updatedTodo = await updateTodo(todo.id, {
-        title: trimmedTitle,
-        priority: nextPriority,
-      });
-
-      if (debouncedSearch.trim().length === 0) {
-        setTodos((currentTodos) =>
-          currentTodos.map((currentTodo) =>
-            currentTodo.id === updatedTodo.id ? updatedTodo : currentTodo,
-          ),
-        );
-      } else {
-        await loadTodos(filter, debouncedSearch, page);
-      }
-      setErrorMessage("");
-    } catch (error) {
-      handleApiError(error, "Failed to update todo");
-    } finally {
-      setBusyTodoId(null);
-    }
+    if (!trimmedTitle) return false;
+    if (trimmedTitle === todo.title && nextPriority === todo.priority) return true;
+    const nextTodo = { ...todo, title: trimmedTitle, priority: nextPriority };
+    return mutateTodo(todo, () => updateTodo(todo.id, {
+      title: trimmedTitle,
+      priority: nextPriority,
+    }), nextTodo);
   }
 
   async function handleDeleteTodo(todoId: number) {
-    if (busyTodoId !== null) {
-      return;
-    }
-
-    setBusyTodoId(todoId);
-
-    try {
-      await deleteTodo(todoId);
-
-      const nextTodos = todos.filter((todo) => todo.id !== todoId);
-      const nextTotal = Math.max(total - 1, 0);
-      const nextTotalPages = Math.ceil(nextTotal / pageSize);
-      const nextPage =
-        nextTodos.length === 0 && page > 1 ? Math.max(page - 1, 1) : page;
-
-      if (nextPage !== page) {
-        setPage(nextPage);
-      } else {
-        setTodos(nextTodos);
-        setTotal(nextTotal);
-        setTotalPages(nextTotalPages);
-      }
-
-      setErrorMessage("");
-    } catch (error) {
-      handleApiError(error, "Failed to delete todo");
-    } finally {
-      setBusyTodoId(null);
-    }
+    const todo = todos.find((item) => item.id === todoId);
+    if (todo) await mutateTodo(todo, () => deleteTodo(todoId));
   }
 
   useEffect(() => {
@@ -293,14 +190,36 @@ export function useTodos({
   }, [search]);
 
   useEffect(() => {
-    if (!enabled) {
-      return;
+    if (!enabled) return;
+    const controller = new AbortController();
+    const version = ++requestVersion.current;
+    viewVersion.current += 1;
+    async function load() {
+      setIsLoading(true);
+      try {
+        const data = await fetchTodos(filter, debouncedSearch, page, pageSize, controller.signal);
+        if (version !== requestVersion.current) return;
+        setTodos(data.items);
+        setTotal(data.total);
+        setTotalPages(data.totalPages);
+        setPage(data.page);
+      } catch (error) {
+        if (!controller.signal.aborted && version === requestVersion.current) {
+          handleApiError(error, "Failed to load todos");
+        }
+      } finally {
+        if (version === requestVersion.current && !controller.signal.aborted) {
+          setIsLoading(false);
+          setHasLoaded(true);
+        }
+      }
     }
-
-    // This effect intentionally starts the async request that synchronizes todos.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void loadTodos(filter, debouncedSearch, page);
-  }, [enabled, filter, debouncedSearch, page, loadTodos]);
+    void load();
+    return () => {
+      controller.abort();
+      requestVersion.current += 1;
+    };
+  }, [enabled, filter, debouncedSearch, page, pageSize, refreshVersion, handleApiError]);
 
   useEffect(() => {
     const searchParams = new URLSearchParams();
@@ -336,6 +255,7 @@ export function useTodos({
     total,
     totalPages,
     isLoading: enabled && isLoading,
+    hasLoaded,
     isCreating,
     busyTodoId,
     errorMessage,

@@ -6,7 +6,7 @@ type TodoItemProps = {
   todo: Todo;
   isBusy: boolean;
   onToggle: (todo: Todo) => void;
-  onUpdateDetails: (todo: Todo, nextTitle: string, nextPriority: TodoPriority) => void;
+  onUpdateDetails: (todo: Todo, nextTitle: string, nextPriority: TodoPriority) => Promise<boolean>;
   onDelete: (todoId: number) => void;
 };
 
@@ -37,10 +37,9 @@ export function TodoItem({
     setIsEditing(false);
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    onUpdateDetails(todo, draftTitle, draftPriority);
-    setIsEditing(false);
+    if (await onUpdateDetails(todo, draftTitle, draftPriority)) setIsEditing(false);
   }
 
   return (
@@ -50,6 +49,8 @@ export function TodoItem({
           <input
             value={draftTitle}
             onChange={(event) => setDraftTitle(event.target.value)}
+            aria-label="Task title"
+            required
             autoFocus
             disabled={isBusy}
           />
@@ -100,7 +101,7 @@ export function TodoItem({
               onClick={() => onDelete(todo.id)}
               disabled={isBusy}
             >
-              {isBusy ? "Working..." : "Delete"}
+              Delete
             </button>
           </div>
         </>
